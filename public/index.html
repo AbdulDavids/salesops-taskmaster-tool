@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SalesOps Bridge</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+      :root {
+        color-scheme: light dark;
+        --color-background: #fafbfc;
+        --color-surface: #ffffff;
+        --color-surface-secondary: #f5f7fa;
+        --color-border: rgba(226, 232, 240, 0.8);
+        --color-border-strong: rgba(203, 213, 225, 0.9);
+        --color-text-primary: #0f172a;
+        --color-text-secondary: #475569;
+        --color-text-tertiary: #64748b;
+        --color-accent: #3b82f6;
+        --color-accent-hover: #2563eb;
+        --color-success: #10b981;
+        --color-warning: #f59e0b;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 1.5rem 1rem;
+        background: var(--color-background);
+        color: var(--color-text-primary);
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      header {
+        background: var(--color-text-primary);
+        border-radius: 8px;
+        padding: 1.5rem 1.75rem;
+        margin-bottom: 1.25rem;
+        border: 2px solid var(--color-text-primary);
+        color: white;
+      }
+
+      h1 {
+        font-size: clamp(1.75rem, 4vw, 2.25rem);
+        margin: 0 0 0.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+        opacity: 0.9;
+        margin: 0 0 1rem;
+        font-weight: 400;
+      }
+
+      .meta {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        font-size: 0.875rem;
+        opacity: 0.9;
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .meta-item strong {
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      p {
+        line-height: 1.6;
+        margin: 0.5rem 0 1.25rem;
+      }
+
+      code {
+        background: rgba(15, 23, 42, 0.06);
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-family: 'SF Mono', Monaco, Consolas, monospace;
+        border: 1px solid var(--color-border);
+      }
+
+      .status-text {
+        margin-bottom: 0;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.95rem;
+      }
+
+      .card {
+        background: var(--color-surface);
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1rem;
+        transition: box-shadow 0.2s ease;
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow-md);
+      }
+
+      .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0 0 1rem;
+        color: var(--color-text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .card-title::before {
+        content: '';
+        width: 3px;
+        height: 16px;
+        background: var(--color-text-primary);
+        border-radius: 1px;
+      }
+
+      .metrics {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .metric-grid {
+        display: grid;
+        gap: 0.75rem;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      }
+
+      .metric {
+        background: var(--color-surface);
+        border-radius: 8px;
+        border: 1px solid var(--color-border);
+        padding: 1rem;
+        transition: all 0.2s ease;
+      }
+
+      .metric:hover {
+        border-color: var(--color-text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .metric span {
+        display: block;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--color-text-tertiary);
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+      }
+
+      .metric strong {
+        font-size: 1.5rem;
+        color: var(--color-text-primary);
+        font-weight: 700;
+        display: block;
+      }
+
+      .request-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .request-list article {
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        background: var(--color-surface);
+        transition: all 0.2s ease;
+      }
+
+      .request-list article:hover {
+        border-color: var(--color-text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .request-list header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+
+      .request-list header strong {
+        font-size: 0.9rem;
+        color: var(--color-text-primary);
+        font-weight: 600;
+        font-family: 'SF Mono', Monaco, Consolas, monospace;
+      }
+
+      .tag {
+        background: var(--color-text-primary);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.25rem 0.6rem;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.2s ease;
+      }
+
+      .tag:hover {
+        background: var(--color-text-secondary);
+      }
+
+      .tag.status {
+        background: white;
+        color: var(--color-text-primary);
+        border: 1px solid var(--color-text-primary);
+      }
+
+      .tag.status:hover {
+        background: var(--color-text-primary);
+        color: white;
+      }
+
+      .request-list article > p {
+        color: var(--color-text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+      }
+
+      .request-list article > p time {
+        font-weight: 500;
+        color: var(--color-text-primary);
+      }
+
+      pre {
+        background: var(--color-surface-secondary);
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        padding: 1rem;
+        overflow-x: auto;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        font-family: 'SF Mono', Monaco, Consolas, monospace;
+        margin: 0;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--color-text-tertiary);
+      }
+
+      .empty-state svg {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 1.5rem;
+        opacity: 0.4;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+
+      .loading {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 1rem;
+        }
+
+        header {
+          padding: 1.25rem 1.5rem;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        .card {
+          padding: 1rem 1.25rem;
+        }
+
+        .metric-grid {
+          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        }
+
+        .meta {
+          gap: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page" aria-labelledby="title">
+      <header>
+        <h1 id="title">Taskmaster</h1>
+        <p id="request-status" class="subtitle status-text">SalesOps Bridge • Live data from <code>GET /requests</code></p>
+        <div class="meta">
+          <div class="meta-item">
+            <span>Total requests:</span>
+            <strong id="request-count">0</strong>
+          </div>
+          <div class="meta-item">
+            <span>Last updated:</span>
+            <strong id="last-updated">never</strong>
+          </div>
+        </div>
+      </header>
+      <section class="card" aria-label="Request metrics">
+        <h2 class="card-title">Metrics</h2>
+        <div id="metrics" class="metrics"></div>
+      </section>
+      <section class="card" aria-label="Requests">
+        <h2 class="card-title">Recent Requests</h2>
+        <ul id="request-list" class="request-list" aria-live="polite"></ul>
+      </section>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

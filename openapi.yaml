@@ -1,0 +1,249 @@
+openapi: 3.1.0
+info:
+  title: SalesOps Bridge API
+  version: 1.0.0
+  description: |
+    Minimal internal API for TaskMaster sales-to-ops actions.
+    Designed to be imported into MCP/Gram clients.
+servers:
+  - url: https://ca015cd7742c.ngrok.app
+    description: Public tunnel for local testing (ngrok)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RequestRef:
+      type: object
+      properties:
+        id:
+          type: string
+          example: req_7f3a2c1
+        type:
+          type: string
+          enum:
+            - upgrade
+            - trial_extension
+            - feature_grant
+        status:
+          type: string
+          enum:
+            - pending
+            - needs_approval
+            - approved
+            - rejected
+            - completed
+            - failed
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+          description: Email or user ID of requester
+        approver:
+          type: string
+          nullable: true
+        hubspotId:
+          type: string
+          nullable: true
+        slackThreadUrl:
+          type: string
+          format: uri
+          nullable: true
+        payload:
+          type: object
+          additionalProperties: true
+    RequestList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 1
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestRef'
+    UpgradeRequestInput:
+      type: object
+      required:
+        - accountId
+        - newPlan
+        - seatDelta
+      properties:
+        accountId:
+          type: string
+          example: acct_123
+        hubspotId:
+          type: string
+          example: 123456789
+        slackThreadUrl:
+          type: string
+          format: uri
+          example: https://yourworkspace.slack.com/archives/C123/p1700000000000
+        newPlan:
+          type: string
+          example: Pro
+        seatDelta:
+          type: integer
+          example: 10
+        effectiveDate:
+          type: string
+          format: date
+          example: 2025-10-01
+        reason:
+          type: string
+          example: Customer expansion approved by buying committee
+    TrialExtensionInput:
+      type: object
+      required:
+        - accountId
+        - days
+      properties:
+        accountId:
+          type: string
+        hubspotId:
+          type: string
+        slackThreadUrl:
+          type: string
+          format: uri
+        days:
+          type: integer
+          minimum: 1
+          maximum: 30
+          example: 7
+        reason:
+          type: string
+          example: Need time for legal review
+    FeatureGrantInput:
+      type: object
+      required:
+        - accountId
+        - featureCode
+        - expiresAt
+      properties:
+        accountId:
+          type: string
+        hubspotId:
+          type: string
+        slackThreadUrl:
+          type: string
+          format: uri
+        featureCode:
+          type: string
+          example: PREMIUM_ANALYTICS
+        expiresAt:
+          type: string
+          format: date-time
+          example: 2025-10-08T00:00:00Z
+        reason:
+          type: string
+          example: Temporary access to unblock pilot
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /upgrade-requests:
+    post:
+      summary: Create an upgrade request
+      operationId: createUpgradeRequest
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpgradeRequestInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestRef'
+  /trial-extensions:
+    post:
+      summary: Create a trial extension request
+      operationId: createTrialExtension
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrialExtensionInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestRef'
+  /feature-grants:
+    post:
+      summary: Create a temporary feature grant
+      operationId: createFeatureGrant
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureGrantInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestRef'
+  /requests:
+    get:
+      summary: List all requests
+      operationId: listRequests
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestList'
+  /requests/{id}:
+    get:
+      summary: Get request details
+      operationId: getRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestRef'
