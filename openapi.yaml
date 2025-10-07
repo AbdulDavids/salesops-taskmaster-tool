@@ -6,7 +6,7 @@ info:
     Minimal internal API for TaskMaster sales-to-ops actions.
     Designed to be imported into MCP/Gram clients.
 servers:
-  - url: https://ca015cd7742c.ngrok.app
+  - url: https://YOUR-NGROK-URL.ngrok.app
     description: Public tunnel for local testing (ngrok)
 components:
   securitySchemes:
